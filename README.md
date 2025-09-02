@@ -120,14 +120,3 @@ Environment variables are defined in `.env` or in `docker-compose.yml`:
 * API documentation with Swagger.
 
 ---
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-```
-
----
-
-Would you like me to also add **example `.env` file content** in the README (so users know exactly what to set for DB credentials)?
-```
