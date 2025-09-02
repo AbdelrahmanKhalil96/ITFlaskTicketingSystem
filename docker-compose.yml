@@ -1,0 +1,89 @@
+services:
+  ticketing1:
+    build: .
+    container_name: ticketing1
+    expose:
+      - "8000"
+    environment:
+      - DB_HOST=sqlserver   # 👈 existing SQL Server container name
+      - DB_USER=sa
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=IT_DB
+      - SECRET_KEY=my_production_secret_key
+    depends_on:
+      - sqlserver
+    command: ["python3", "wait_for_mssql.py", "--", "gunicorn", "-w", "4", "-b", "0.0.0.0:8000", "app:app"]
+    restart: always
+    networks:
+      - ticketing-net   # 👈 must match the network your mssql2019 is in
+  ticketing2:
+    build: .
+    container_name: ticketing2
+    expose:
+      - "8000"
+    environment:
+      - DB_HOST=sqlserver   # 👈 existing SQL Server container name
+      - DB_USER=sa
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=IT_DB
+      - SECRET_KEY=my_production_secret_key
+    depends_on:
+      - sqlserver
+    command: ["python3", "wait_for_mssql.py", "--", "gunicorn", "-w", "4", "-b", "0.0.0.0:8000", "app:app"]
+    restart: always
+    networks:
+      - ticketing-net   # 👈 must match the network your mssql2019 is in
+  ticketing3:
+    build: .
+    container_name: ticketing3
+    expose:
+      - "8000"
+    environment:
+      - DB_HOST=sqlserver   # 👈 existing SQL Server container name
+      - DB_USER=sa
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=IT_DB
+      - SECRET_KEY=my_production_secret_key
+    depends_on:
+      - sqlserver
+    command: ["python3", "wait_for_mssql.py", "--", "gunicorn", "-w", "4", "-b", "0.0.0.0:8000", "app:app"]
+    restart: always
+    networks:
+      - ticketing-net   # 👈 must match the network your mssql2019 is in
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./static:/app/static:ro
+    depends_on:
+      - sqlserver
+      - ticketing1
+      - ticketing2
+      - ticketing3
+    restart: always
+    networks:
+      - ticketing-net
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=P@ssw0rd
+    volumes:
+      - sql_flask_volume:/var/opt/mssql   # Persistent DB storage
+    ports:
+      - "1433:1433"
+    networks:
+      - ticketing-net
+volumes:
+  sql_flask_volume:
+    external: true
+
+networks:
+  ticketing-net:
+    driver: bridge
+#    external: true   # 👈 reuse the existing network
