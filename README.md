@@ -36,7 +36,7 @@ cd ITFlaskTicketingSystem
 Ensure you have **Docker** and **Docker Compose** installed.
 
 ```bash
-docker compose up --build
+docker-compose up --build
 ```
 
 The app will start and be accessible at:
